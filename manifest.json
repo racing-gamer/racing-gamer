@@ -1,0 +1,19 @@
+{
+  "name": "Wheel Rush 3D",
+  "short_name": "Wheel Rush",
+  "description": "Race 55+ vehicles across 6 worlds in 3D!",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070b1a",
+  "theme_color": "#070b1a",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "192x192 512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
