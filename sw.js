@@ -1,28 +1,15 @@
-const CACHE_NAME = 'wheelrush-v1';
-const PRECACHE_URLS = [
-  './',
-  './index.html',
-  './vehicles.js',
-  './tracks.js',
-  './game.js',
-  './manifest.json',
-  './icon-512.png',
-  'https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js'
-];
+const CACHE_NAME = 'wheelrush-live';
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
-      .then(() => self.skipWaiting())
-  );
+self.addEventListener('install', () => {
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
+  // Erase all old caches immediately
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
@@ -31,10 +18,11 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
 
-  // Same-origin: Network-first with cache fallback (gets latest GitHub Pages updates)
+  // Same-origin files (index.html, game.js, vehicles.js, tracks.js, icon):
+  // Always fetch fresh from GitHub Pages; only use cache if offline.
   if (url.origin === self.location.origin) {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: 'no-cache' })
         .then((res) => {
           const clone = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
@@ -45,11 +33,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cross-origin (Three.js CDN): Cache-first with network fallback
+  // External CDN (Three.js): Cache-first for fast loading
   event.respondWith(
     caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((res) => {
+      return cached || fetch(event.request).then((res) => {
         const clone = res.clone();
         caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         return res;
