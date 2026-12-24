@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
   <title>WHEEL RUSH 3D</title>
 
   <!-- PWA & App Icon -->
@@ -22,6 +23,10 @@
   </script>
 
   <style>
+    :root {
+      color-scheme: dark;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -33,7 +38,7 @@
 
     html, body {
       width: 100%;
-      height: 100%;
+      height: 100dvh;
       overflow: hidden;
       background: #070b1a;
       color: #f8fafc;
@@ -53,83 +58,85 @@
       display: none !important;
     }
 
-    /* ---------- SPLIT-SCREEN SHOWROOM GARAGE ---------- */
+    /* ---------- RESPONSIVE HOME / GARAGE SHELL ---------- */
     #home-screen {
       position: fixed;
       inset: 0;
       z-index: 20;
-      display: grid;
-      grid-template-rows: auto 1fr;
-      grid-template-columns: 1fr;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       pointer-events: none;
-      background: radial-gradient(circle at 30% 55%, rgba(56, 189, 248, 0.08), rgba(5, 9, 22, 0.55) 75%);
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      background: radial-gradient(circle at 35% 45%, rgba(56, 189, 248, 0.08), rgba(5, 9, 22, 0.45) 75%);
     }
 
-    /* Top Bar */
+    /* Top Header */
     .home-top {
-      grid-column: 1 / -1;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 18px;
-      background: linear-gradient(180deg, rgba(7, 11, 26, 0.88) 0%, rgba(7, 11, 26, 0) 100%);
+      padding: clamp(10px, 2vw, 16px) clamp(12px, 2.5vw, 20px);
+      background: linear-gradient(180deg, rgba(7, 11, 26, 0.9) 0%, rgba(7, 11, 26, 0) 100%);
       pointer-events: auto;
+      flex-shrink: 0;
     }
 
     .brand-wrap {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 10px;
     }
 
     .brand-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 11px;
+      width: clamp(36px, 5vw, 44px);
+      height: clamp(36px, 5vw, 44px);
+      border-radius: 10px;
       object-fit: cover;
       border: 2px solid #fbbf24;
       box-shadow: 0 0 14px rgba(251, 191, 36, 0.4);
     }
 
     .brand-title {
-      font-size: 23px;
+      font-size: clamp(18px, 3vw, 24px);
       font-weight: 900;
-      letter-spacing: 1.4px;
-      background: linear-gradient(90deg, #fde047, #f59e0b, #38bdf8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      letter-spacing: 1.2px;
+      color: #fbbf24;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
       line-height: 1.1;
     }
 
     .brand-sub {
       font-size: 10px;
       font-weight: 700;
-      color: #94a3b8;
-      letter-spacing: 1.3px;
+      color: #cbd5e1;
+      letter-spacing: 1.2px;
       text-transform: uppercase;
     }
 
     .coin-pill {
-      background: rgba(12, 18, 38, 0.88);
-      border: 1.5px solid rgba(251, 191, 36, 0.6);
+      background: rgba(12, 18, 38, 0.9);
+      border: 1.5px solid #fbbf24;
       border-radius: 99px;
-      padding: 7px 15px;
-      font-size: 15px;
+      padding: 6px 13px;
+      font-size: clamp(13px, 2vw, 15px);
       font-weight: 800;
       color: #fde047;
       display: flex;
       align-items: center;
       gap: 6px;
-      box-shadow: 0 0 18px rgba(251, 191, 36, 0.22);
-      backdrop-filter: blur(10px);
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.2);
     }
 
-    /* Main Split Body */
+    /* Body Container (Portrait Default: Centered Bottom Drawer) */
     .home-body {
+      flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      min-height: 0;
+      align-items: center;
       padding: 0 12px 12px;
     }
 
@@ -137,26 +144,27 @@
       display: none;
     }
 
-    /* Glassmorphic Garage Sidebar */
+    /* Garage Panel (Hugs content cleanly—never stretches with empty void) */
     .garage-panel {
       pointer-events: auto;
-      background: rgba(10, 16, 36, 0.84);
-      border: 1px solid rgba(56, 189, 248, 0.32);
+      width: min(560px, 100%);
+      max-height: 54dvh;
+      background: rgba(10, 16, 36, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.35);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border-radius: 20px;
-      padding: 14px;
+      border-radius: 18px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 58vh;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
     }
 
     .garage-scroll {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
       overflow-y: auto;
       touch-action: pan-y;
       padding-right: 2px;
@@ -173,7 +181,7 @@
     .row-label {
       font-size: 10px;
       font-weight: 800;
-      letter-spacing: 1.3px;
+      letter-spacing: 1.2px;
       text-transform: uppercase;
       color: #94a3b8;
     }
@@ -182,30 +190,30 @@
     #category-tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
-      background: rgba(7, 11, 24, 0.8);
+      gap: 4px;
+      background: rgba(7, 11, 24, 0.85);
       padding: 4px;
-      border-radius: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
     }
 
     #category-tabs .pill-btn {
-      padding: 7px 4px;
+      padding: 7px 3px;
       font-size: 11px;
       text-align: center;
-      border-radius: 9px;
+      border-radius: 8px;
       border: 1px solid transparent;
       background: transparent;
+      color: #cbd5e1;
     }
 
     #category-tabs .pill-btn.active {
-      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      background: #fbbf24;
       color: #090d1f;
       border-color: #fde047;
-      box-shadow: 0 0 12px rgba(251, 191, 36, 0.4);
+      font-weight: 900;
     }
 
-    /* Vehicle Types Row */
     .scroll-pills {
       display: flex;
       gap: 6px;
@@ -220,11 +228,11 @@
 
     .pill-btn {
       flex: 0 0 auto;
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.26);
-      background: rgba(15, 23, 42, 0.78);
-      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.85);
+      color: #e2e8f0;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -233,22 +241,25 @@
     }
 
     .pill-btn.active {
-      background: rgba(2, 132, 199, 0.35);
+      background: #0284c7;
       border-color: #38bdf8;
       color: #ffffff;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
     }
 
     .pill-btn.locked {
-      border-color: rgba(251, 191, 36, 0.4);
+      border-color: rgba(251, 191, 36, 0.45);
       color: #fde68a;
     }
 
-    /* Model Selector List */
     #model-list {
       display: flex;
       gap: 6px;
       overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    #model-list::-webkit-scrollbar {
+      display: none;
     }
 
     /* Performance Stats */
@@ -256,15 +267,15 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      background: rgba(7, 11, 24, 0.7);
-      border: 1px solid rgba(56, 189, 248, 0.2);
-      border-radius: 12px;
-      padding: 9px 11px;
+      background: rgba(7, 11, 24, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 11px;
+      padding: 8px 10px;
     }
 
     .stat-item {
       display: grid;
-      grid-template-columns: 68px 1fr;
+      grid-template-columns: 64px 1fr;
       align-items: center;
       gap: 8px;
     }
@@ -274,14 +285,13 @@
       font-weight: 800;
       color: #94a3b8;
       text-transform: uppercase;
-      letter-spacing: 0.8px;
     }
 
     .stat-track {
       width: 100%;
       height: 7px;
       border-radius: 99px;
-      background: rgba(148, 163, 184, 0.18);
+      background: rgba(148, 163, 184, 0.2);
       overflow: hidden;
     }
 
@@ -289,16 +299,14 @@
       height: 100%;
       border-radius: 99px;
       background: linear-gradient(90deg, #38bdf8, #fbbf24);
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
       transition: width 0.25s ease;
     }
 
-    /* Biome Grid & Difficulty Grid */
+    /* Biome & Difficulty Grids */
     #biome-list {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      overflow: visible;
     }
 
     #biome-list .pill-btn {
@@ -317,43 +325,43 @@
       padding: 7px 6px;
     }
 
-    .pill-btn.mode-easy.active { background: #15803d; border-color: #4ade80; color: #fff; }
-    .pill-btn.mode-moderate.active { background: #b45309; border-color: #fbbf24; color: #fff; }
-    .pill-btn.mode-hard.active { background: #b91c1c; border-color: #f87171; color: #fff; }
+    .pill-btn.mode-easy.active { background: #16a34a; border-color: #4ade80; color: #fff; }
+    .pill-btn.mode-moderate.active { background: #d97706; border-color: #fbbf24; color: #fff; }
+    .pill-btn.mode-hard.active { background: #dc2626; border-color: #f87171; color: #fff; }
 
-    /* Gold Start Race CTA */
+    /* High-Contrast Gold Start Button */
     .action-btn {
       width: 100%;
       padding: 13px;
-      border: none;
-      border-radius: 13px;
-      background: linear-gradient(90deg, #f59e0b, #fbbf24, #f59e0b);
+      border: 2px solid #fde047;
+      border-radius: 12px;
+      background: #f59e0b;
       color: #090d1f;
       font-size: 16px;
       font-weight: 900;
-      letter-spacing: 1.6px;
+      letter-spacing: 1.5px;
       cursor: pointer;
-      box-shadow: 0 4px 22px rgba(251, 191, 36, 0.45);
+      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.45);
       flex-shrink: 0;
     }
 
     .action-btn.unlock-mode {
-      background: linear-gradient(90deg, #0ea5e9, #6366f1);
+      background: #2563eb;
+      border-color: #60a5fa;
       color: #ffffff;
-      box-shadow: 0 4px 22px rgba(99, 102, 241, 0.45);
     }
 
     .action-btn:active {
       transform: scale(0.98);
     }
 
-    /* ---------- LANDSCAPE SPLIT-SCREEN (TABLET & DESKTOP) ---------- */
-    @media (min-width: 768px) {
+    /* ---------- LANDSCAPE SPLIT-SCREEN (TABLETS & DESKTOPS ONLY) ---------- */
+    @media (min-width: 768px) and (orientation: landscape) {
       .home-body {
         flex-direction: row;
-        align-items: stretch;
+        align-items: center;
         justify-content: space-between;
-        padding: 4px 18px 18px;
+        padding: 4px 18px 16px;
       }
 
       .showroom-badge {
@@ -361,9 +369,8 @@
         align-self: flex-end;
         align-items: center;
         gap: 8px;
-        background: rgba(10, 16, 36, 0.72);
-        border: 1px solid rgba(56, 189, 248, 0.35);
-        backdrop-filter: blur(8px);
+        background: rgba(10, 16, 36, 0.78);
+        border: 1px solid rgba(56, 189, 248, 0.4);
         padding: 8px 14px;
         border-radius: 99px;
         font-size: 11px;
@@ -374,12 +381,11 @@
       }
 
       .garage-panel {
-        width: min(390px, 42vw);
-        max-height: calc(100vh - 90px);
+        width: clamp(320px, 36vw, 410px);
+        max-height: calc(100dvh - 88px);
         margin-left: auto;
       }
 
-      /* Vertical stacked model rows like Layout #1 */
       #model-list {
         flex-direction: column;
         overflow-x: visible;
@@ -389,24 +395,34 @@
       #model-list .pill-btn {
         width: 100%;
         text-align: left;
-        padding: 8px 12px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
+        padding: 7px 11px;
       }
 
       #model-list .pill-btn.active {
-        background: rgba(251, 191, 36, 0.16);
+        background: rgba(251, 191, 36, 0.18);
         border-color: #fbbf24;
         color: #fde047;
-        box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
       }
+    }
+
+    /* ---------- COMPACT SMALL SCREENS (PHONES < 380px OR SHORT LANDSCAPE) ---------- */
+    @media (max-height: 500px) and (orientation: landscape) {
+      .home-top { padding: 6px 14px; }
+      .brand-icon { width: 32px; height: 32px; }
+      .brand-title { font-size: 17px; }
+      .garage-panel {
+        width: min(330px, 46vw);
+        max-height: calc(100dvh - 58px);
+        padding: 10px;
+        gap: 7px;
+      }
+      .action-btn { padding: 10px; font-size: 14px; }
     }
 
     /* ---------- IN-GAME HUD ---------- */
     #hud {
       position: fixed;
-      top: 0;
+      top: env(safe-area-inset-top);
       left: 0;
       right: 0;
       padding: 12px 14px;
@@ -418,7 +434,7 @@
     }
 
     .hud-box {
-      background: rgba(8, 12, 30, 0.78);
+      background: rgba(8, 12, 30, 0.8);
       border: 1px solid rgba(56, 189, 248, 0.35);
       backdrop-filter: blur(8px);
       border-radius: 12px;
@@ -507,7 +523,7 @@
     /* Nitro Gauge */
     #nitro-wrap {
       position: fixed;
-      bottom: 106px;
+      bottom: calc(104px + env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
       width: min(240px, 58vw);
@@ -543,7 +559,7 @@
     /* Touch Controls */
     #controls {
       position: fixed;
-      bottom: 18px;
+      bottom: calc(16px + env(safe-area-inset-bottom));
       left: 14px;
       right: 14px;
       display: flex;
@@ -560,13 +576,13 @@
     }
 
     .ctrl-btn {
-      width: 70px;
-      height: 70px;
+      width: clamp(60px, 14vw, 72px);
+      height: clamp(60px, 14vw, 72px);
       border-radius: 18px;
       border: 2px solid rgba(56, 189, 248, 0.55);
-      background: rgba(8, 15, 38, 0.78);
+      background: rgba(8, 15, 38, 0.8);
       color: #f8fafc;
-      font-size: 26px;
+      font-size: 24px;
       font-weight: 900;
       display: flex;
       align-items: center;
@@ -581,19 +597,19 @@
     }
 
     #btn-horn {
-      width: 58px;
-      height: 58px;
-      font-size: 22px;
+      width: 54px;
+      height: 54px;
+      font-size: 20px;
       border-color: rgba(251, 191, 36, 0.65);
-      background: rgba(45, 30, 8, 0.78);
+      background: rgba(45, 30, 8, 0.8);
     }
 
     #btn-nitro {
-      width: 88px;
-      height: 70px;
-      font-size: 14px;
+      width: clamp(78px, 18vw, 90px);
+      height: clamp(60px, 14vw, 72px);
+      font-size: 13px;
       border-color: rgba(232, 121, 249, 0.75);
-      background: rgba(45, 10, 60, 0.8);
+      background: rgba(45, 10, 60, 0.82);
       color: #f5d0fe;
     }
 
@@ -651,7 +667,7 @@
     }
 
     .card-title {
-      font-size: 30px;
+      font-size: 28px;
       font-weight: 900;
       color: #fbbf24;
       margin-bottom: 6px;
@@ -712,7 +728,7 @@
   <div id="damage-flash"></div>
   <div id="popup">NEAR MISS! +150</div>
 
-  <!-- SPLIT-SCREEN SHOWROOM GARAGE -->
+  <!-- RESPONSIVE GARAGE -->
   <div id="home-screen">
     <header class="home-top">
       <div class="brand-wrap">
